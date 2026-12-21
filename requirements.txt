@@ -1,0 +1,13 @@
+# Install on EVERY machine (server and all client devices), with the SAME versions.
+#
+# 1) Install PyTorch first, using the wheel that matches the device:
+#      NVIDIA GPU / CPU / Apple Silicon: see https://pytorch.org/get-started/locally/
+#      Jetson: use NVIDIA's JetPack PyTorch wheel
+#      Raspberry Pi (64-bit OS): pip install torch torchvision   (CPU wheels)
+#    torch/torchvision are left unpinned on purpose; any recent 2.x release works.
+# 2) Then: pip install -r requirements.txt
+
+flwr[simulation]==1.45.0
+flwr-datasets[vision]==0.6.1
+torch
+torchvision

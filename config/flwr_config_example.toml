@@ -1,0 +1,34 @@
+# Example of the Flower configuration file used by the `flwr` CLI.
+# Location: ~/.flwr/config.toml  (or $FLWR_HOME/config.toml)
+#
+# You normally do NOT edit this by hand: scripts/set_connection.py writes the
+# entries for you. It is shown here so you know what is going on.
+# Each [superlink.<name>] block is one "connection"; use it as:
+#     flwr run . <name> --stream
+
+[superlink]
+default = "local"
+
+# Created by Flower itself (managed local simulation; not used by this project)
+[superlink.local]
+address = ":local:"
+
+# scripts/run_local_test.sh  (Step 0, simulation on this machine)
+[superlink.sim]
+address = "127.0.0.1:39093"
+insecure = true
+
+# scripts/dry_run_local.sh   (Step 1, real SuperLink + SuperNodes on this machine)
+[superlink.localhost]
+address = "127.0.0.1:8000"
+insecure = true
+
+# Step 2, real devices: replace with the server's LAN IP
+[superlink.lab]
+address = "192.168.1.10:8000"
+insecure = true
+
+# Same, with TLS enabled (see README, section 8)
+# [superlink.lab-tls]
+# address = "192.168.1.10:8000"
+# root-certificates = "/home/me/flower_fl_multidevice/certificates/ca.crt"

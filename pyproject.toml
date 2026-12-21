@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fedmd"
+version = "1.0.0"
+description = "Federated learning on multiple real devices with Flower (FDP teaching code)"
+license = "Apache-2.0"
+requires-python = ">=3.11"   # flwr 1.45 needs Python 3.11+
+dependencies = [
+    "flwr[simulation]==1.45.0",
+    "flwr-datasets[vision]==0.6.1",
+    "torch",
+    "torchvision",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["fedmd"]
+
+# ---------------------------------------------------------------------------
+# Flower App definition
+# ---------------------------------------------------------------------------
+[tool.flwr.app]
+publisher = "fdp"
+
+[tool.flwr.app.components]
+serverapp = "fedmd.server_app:app"
+clientapp = "fedmd.client_app:app"
+
+# Run config: default values for every run. Override any of them with
+#   flwr run . <connection> --run-config "model='resnet18' dataset='cifar10'"
+[tool.flwr.app.config]
+# What to train
+model = "cnn"                  # cnn | resnet18 | mobilenet_v2
+dataset = "mnist"              # mnist | fashion_mnist | cifar10 | cifar100
+partitioning = "iid"           # iid | dirichlet
+dirichlet-alpha = 0.5          # only for dirichlet: smaller = more non-IID
+# How to aggregate
+strategy = "fedavg"            # fedavg | fedprox | fedavgm | fedadam
+num-server-rounds = 5
+fraction-train = 1.0           # share of connected devices that train each round
+fraction-evaluate = 1.0        # share of connected devices that validate each round
+min-nodes = 2                  # wait for at least this many devices
+proximal-mu = 0.01             # fedprox only
+server-momentum = 0.9          # fedavgm only
+server-lr = 0.01               # fedadam only (server learning rate eta)
+# Local training on each device
+local-epochs = 1
+batch-size = 32
+lr = 0.01
+max-samples-per-client = 0     # 0 = use the whole shard; e.g. 2000 for a quick test
+device = "auto"                # auto | cuda | mps | cpu
+# Server side
+max-test-samples = 0           # 0 = full test split
+output-dir = "outputs"         # relative to the folder where the SuperLink was started
+
+# NOTE (Flower 1.45): SuperLink connections (formerly "federations") are no longer
+# written here. They live in ~/.flwr/config.toml. See README, section 4,
+# and config/flwr_config_example.toml.
